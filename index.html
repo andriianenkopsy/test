@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Який у вас сценарій стосунків?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F4EF;--text:#1C1A17;--muted:#7A7570;--border:#D9D4CC;--white:#FFFFFF;
+  --s1:#3C3489;--s2:#085041;--s3:#712B13;--s4:#633806;--s5:#0C447C;
+  --s1l:#EEEDFE;--s2l:#E1F5EE;--s3l:#FAECE7;--s4l:#FAEEDA;--s5l:#E6F1FB;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.page{max-width:680px;margin:0 auto;padding:48px 24px 80px}
+.header{text-align:center;margin-bottom:56px}
+.eyebrow{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,6vw,52px);font-weight:300;line-height:1.15;margin-bottom:20px}
+h1 em{font-style:italic}
+.desc{font-size:15px;color:var(--muted);line-height:1.7;max-width:480px;margin:0 auto 24px}
+.note{font-size:12px;color:var(--muted);background:var(--white);border:.5px solid var(--border);border-radius:12px;padding:12px 16px;line-height:1.6;margin-bottom:8px}
+.prog-wrap{margin-bottom:40px}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:10px}
+.prog-lbl{font-size:12px;color:var(--muted)}
+.prog-bar{height:2px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--text);border-radius:2px;transition:width .4s ease}
+.qblock{display:none}
+.qblock.active{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.qnum{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.qtxt{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,30px);font-weight:400;line-height:1.3;margin-bottom:8px}
+.qhint{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.opt{background:var(--white);border:.5px solid var(--border);border-radius:12px;padding:16px 20px;cursor:pointer;transition:all .2s;font-size:14px;line-height:1.6;color:var(--text);text-align:left;font-family:'DM Sans',sans-serif;width:100%}
+.opt:hover{border-color:var(--text)}
+.opt.sel{border-color:var(--text);background:var(--text);color:var(--white)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:12px 24px;border-radius:40px;cursor:pointer;transition:all .2s;border:.5px solid var(--border);background:transparent;color:var(--muted)}
+.btn:hover{border-color:var(--text);color:var(--text)}
+.btnp{background:var(--text);color:var(--white);border-color:var(--text)}
+.btnp:hover{background:#3A3630;border-color:#3A3630}
+.btnp:disabled{opacity:.35;cursor:not-allowed}
+.btnp:disabled:hover{background:var(--text)}
+.results{display:none}
+.results.active{display:block;animation:fi .4s ease}
+.rh{text-align:center;margin-bottom:48px}
+.rh h2{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,42px);font-weight:300;line-height:1.2;margin-bottom:12px}
+.rh p{font-size:14px;color:var(--muted);line-height:1.7}
+.sc{background:var(--white);border:.5px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:12px}
+.sc.dom{border-width:1.5px}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:12px}
+.sc-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;line-height:1.3;flex:1}
+.sc-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.sc-pct{font-size:22px;font-weight:500}
+.sc-badge{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.sc-bar-wrap{height:3px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.sc-bar{height:100%;border-radius:3px;transition:width 1s ease}
+.sc-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.sc-desc p{margin-bottom:10px}
+.sc-need{font-size:13px;line-height:1.65;padding-top:12px;border-top:.5px solid var(--border);font-style:italic}
+.sc-empty{font-size:13px;color:var(--border)}
+.cta{margin-top:48px;background:var(--text);border-radius:20px;padding:36px 32px;text-align:center;color:var(--white)}
+.cta h3{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,34px);font-weight:300;line-height:1.3;margin-bottom:16px}
+.cta p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.7);margin-bottom:24px;max-width:420px;margin-left:auto;margin-right:auto}
+.cta-btn{display:inline-block;background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:14px 32px;border-radius:40px;text-decoration:none;transition:opacity .2s}
+.cta-btn:hover{opacity:.88}
+.cta-sub{margin-top:16px;font-size:12px;color:rgba(255,255,255,.45)}
+.restart{display:block;text-align:center;margin-top:24px;font-size:13px;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px}
+.restart:hover{color:var(--text)}
+@media(max-width:480px){.page{padding:32px 16px 60px}.cta{padding:28px 20px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="eyebrow">Єлизавета Андріяненко · Психотерапевт</div>
+  <h1>Який у вас<br><em>сценарій стосунків?</em></h1>
+  <p class="desc">Відповідайте чесно, не так як «правильно», а так як воно є насправді. Всі варіанти відповідей можуть бути вам знайомі одночасно — це нормально. Головне виділити 1–2 найближчих для вас.</p>
+  <div class="note">Скрізь де в питаннях написано «мама» мається на увазі той дорослий, який від народження доглядав за вами найбільше. Це може бути мама, бабуся, тато або інший головний дорослий вашого дитинства.</div>
+  <div class="note">На кожне питання оберіть до 2 відповідей, які відгукуються найбільше.</div>
+</div>
+
+<div class="prog-wrap" id="progWrap">
+  <div class="prog-top">
+    <span class="prog-lbl" id="progLbl">Питання 1 з 5</span>
+    <span class="prog-lbl" id="progPct">20%</span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:20%"></div></div>
+</div>
+
+<div id="quiz">
+
+<div class="qblock active" id="q1">
+  <div class="qnum">Питання 01</div>
+  <div class="qtxt">Коли між вами і партнером виникає напруга або сварка, ви зазвичай...</div>
+  <div class="qhint">Оберіть до 2 варіантів</div>
+  <div class="opts" id="opts1">
+    <button class="opt" data-q="1" data-s="0" data-v="5,0,0,0,0">Мириться першою, навіть якщо не розумієте чи винні, аби тільки він не мовчав і не йшов</button>
+    <button class="opt" data-q="1" data-s="1" data-v="0,5,0,0,0">Чекаєте поки він сам прийде і зрозуміє, мовчите і ображаєтесь, бо «якщо треба пояснювати то навіщо»</button>
+    <button class="opt" data-q="1" data-s="2" data-v="0,0,5,0,0">З'ясовуєте до кінця, навіть якщо обоє виснажені, бо замовчати означає знову проковтнути образу</button>
+    <button class="opt" data-q="1" data-s="3" data-v="0,0,0,5,0">Поступаєтесь або робите вигляд що нічого не сталось, бо конфлікт загрожує його схваленню</button>
+    <button class="opt" data-q="1" data-s="4" data-v="0,0,0,0,5">Або вибухаєте і йдете, або повністю замикаєтесь, і самі не розумієте чому так сильно</button>
+  </div>
+  <div class="nav"><div></div><button class="btn btnp" id="nb1" onclick="goNext(1)" disabled>Далі →</button></div>
+</div>
+
+<div class="qblock" id="q2">
+  <div class="qnum">Питання 02</div>
+  <div class="qtxt">Що в стосунках виводить вас з рівноваги найбільше?</div>
+  <div class="qhint">Оберіть до 2 варіантів</div>
+  <div class="opts" id="opts2">
+    <button class="opt" data-q="2" data-s="0" data-v="5,0,0,0,0">Коли він стає холодним або мовчить, ви одразу пишете, дзвоните, перечитуєте листування і шукаєте де помилилися, навіть якщо нічого не сталось</button>
+    <button class="opt" data-q="2" data-s="1" data-v="0,5,0,0,0">Коли розповідаєте щось важливе, а у відповідь «угу», телефон або порада яку не просили</button>
+    <button class="opt" data-q="2" data-s="2" data-v="0,0,5,0,0">Ви робите для нього все, організовуєте, турбуєтесь, а у відповідь ніби так і треба, без подяки і зустрічного руху</button>
+    <button class="opt" data-q="2" data-s="3" data-v="0,0,0,5,0">Коли він незадоволений вами і забирає прихильність, до моменту поки не зробите ідеально як він очікує</button>
+    <button class="opt" data-q="2" data-s="4" data-v="0,0,0,0,5">Накопичуєте образи мовчки, а потім вибухаєте через дрібницю і виглядаєте «неадекватною», і самі дивуєтесь</button>
+  </div>
+  <div class="nav"><button class="btn" onclick="goBack(2)">← Назад</button><button class="btn btnp" id="nb2" onclick="goNext(2)" disabled>Далі →</button></div>
+</div>
+
+<div class="qblock" id="q3">
+  <div class="qnum">Питання 03</div>
+  <div class="qtxt">Якщо подивитись на ваших партнерів загалом, більшість з них були...</div>
+  <div class="qhint">Оберіть до 2 варіантів</div>
+  <div class="opts" id="opts3">
+    <button class="opt" data-q="3" data-s="0" data-v="5,0,0,0,0">Емоційно закритими, «занадто багато почуттів» це не їхнє, зберігали загадковість, тримали дистанцію або були одруженими</button>
+    <button class="opt" data-q="3" data-s="1" data-v="0,5,0,0,0">Спочатку давали багато уваги і захоплення, а потім охолоджували, і ви весь час намагались повернути той початковий стан</button>
+    <button class="opt" data-q="3" data-s="2" data-v="0,0,5,0,0">З великою кількістю проблем яким треба допомагати: фінансових, сімейних, психологічних, і ви так чи інакше втягувались у їх вирішення</button>
+    <button class="opt" data-q="3" data-s="3" data-v="0,0,0,5,0">Впливовими, авторитетними, старшими або такими що «знають як треба» і беруть на себе роль того хто веде</button>
+    <button class="opt" data-q="3" data-s="4" data-v="0,0,0,0,5">Або дуже пристрасними які «тягнули» до себе і ви починали тікати, або дистантними і стабільними, але з ними порожньо</button>
+  </div>
+  <div class="nav"><button class="btn" onclick="goBack(3)">← Назад</button><button class="btn btnp" id="nb3" onclick="goNext(3)" disabled>Далі →</button></div>
+</div>
+
+<div class="qblock" id="q4">
+  <div class="qnum">Питання 04</div>
+  <div class="qtxt">Що ви найчастіше відчуваєте або думаєте в стосунках?</div>
+  <div class="qhint">Оберіть до 2 варіантів</div>
+  <div class="opts" id="opts4">
+    <button class="opt" data-q="4" data-s="0" data-v="5,0,0,0,0">Думка про розставання лякає настільки, що всі сили кидаються на те щоб рятувати стосунки, навіть коли розумієте що щось не так</button>
+    <button class="opt" data-q="4" data-s="1" data-v="0,5,0,0,0">«Чому я маю просити про увагу, невже не видно що мені потрібно», чекаєте що здогадається сам, а коли ні, ображаєтесь і замовкаєте</button>
+    <button class="opt" data-q="4" data-s="2" data-v="0,0,5,0,0">«Я стільки для нього роблю, а у відповідь нічого», але продовжуєте давати, бо зупинитись означає втратити стосунок</button>
+    <button class="opt" data-q="4" data-s="3" data-v="0,0,0,5,0">«Я стану найкращою, кращою за всіх», і вкладаєте всі сили в те щоб відповідати його образу ідеальної жінки</button>
+    <button class="opt" data-q="4" data-s="4" data-v="0,0,0,0,5">«Хочу щоб він був поруч, але коли поруч, потрібно більше простору», і так по колу, без розуміння чому</button>
+  </div>
+  <div class="nav"><button class="btn" onclick="goBack(4)">← Назад</button><button class="btn btnp" id="nb4" onclick="goNext(4)" disabled>Далі →</button></div>
+</div>
+
+<div class="qblock" id="q5">
+  <div class="qnum">Питання 05</div>
+  <div class="qtxt">Якою фразою можна описати ваше дитинство?</div>
+  <div class="qhint">Оберіть до 2 варіантів</div>
+  <div class="opts" id="opts5">
+    <button class="opt" data-q="5" data-s="0" data-v="5,0,0,0,0">Мама була непередбачуваною: то добра і не відпускала від себе, «дружила зі мною», а в наступний момент здавалось що я їй нецікава і непотрібна. Або був досвід довгих розлук, ранніх втрат, дитячого будинку, або виховання у бабусь замість батьків</button>
+    <button class="opt" data-q="5" data-s="1" data-v="0,5,0,0,0">Мама була більше зацікавлена в собі ніж в мені. При цьому я скоріше впевнена що моя мама дуже любляча, мені потрібна її думка навіть коли йду на шопінг, і ми з нею «подружки»</button>
+    <button class="opt" data-q="5" data-s="2" data-v="0,0,5,0,0">В нас в родині не прийнято було говорити про почуття: батьки або вибухали від злості, або робили вигляд «все нормально» коли не нормально. Любили і приймали за те наскільки гарно ти виконуєш «функцію»: старанна, покірлива, слухняна. Поки була зручною, була в «фаворі»</button>
+    <button class="opt" data-q="5" data-s="3" data-v="0,0,0,5,0">Не чула від батька «ти красива, ти талановита, я тебе люблю просто так, я буду завжди тобою пишатись». Або він був відсутнім і я намагалась бачити в ньому найкраще, або строгим і давав тепло тільки коли я відповідала його очікуванням</button>
+    <button class="opt" data-q="5" data-s="4" data-v="0,0,0,0,5">Виділити одну головну причину складно, бо там було багато всього і тривалого. Той хто мав давати безпеку сам часто був джерелом болю, страху або непередбачуваності, і психіка просто не встигла засвоїти що таке «безпечна близькість»</button>
+  </div>
+  <div class="nav"><button class="btn" onclick="goBack(5)">← Назад</button><button class="btn btnp" id="nb5" onclick="showResults()" disabled>Побачити результат →</button></div>
+</div>
+
+</div>
+
+<div class="results" id="results">
+  <div class="rh">
+    <h2>Ваш результат</h2>
+    <p>Нижче відсоток відповідності кожному сценарію. Часто людина впізнає себе в кількох одразу, і це нормально: сценарії рідко бувають «чистими».</p>
+  </div>
+  <div id="rb"></div>
+  <div class="cta">
+    <h3>Побачили себе?<br><em>Це вже перший крок.</em></h3>
+    <p>Побачити свій сценарій — це ще не його змінити. Але він перестає бути невидимим. А невидиме керує нами набагато сильніше, ніж те що ми вже знаємо і розуміємо про себе.</p>
+    <a href="https://www.instagram.com/andriianenko.psy/" class="cta-btn" target="_blank">Написати в директ @andriianenko.psy</a>
+    <div class="cta-sub">Я не тягну нікого в терапію. Але якщо відгукнулось — я тут.</div>
+  </div>
+  <button class="restart" onclick="restart()">Пройти тест знову</button>
+</div>
+
+</div>
+
+<script>
+var answers = {};
+var sel = {};
+
+var SCS = [
+  {name:'«Тільки б не пішов»',color:'#3C3489',light:'#EEEDFE',
+   desc:'Думка про розставання лякає вас настільки, що всі сили автоматично кидаються на те щоб рятувати стосунки, навіть коли ви чітко бачите що щось не так і що так не має бути. Ви миритесь першою, пишете першою, перечитуєте листування в пошуках де помилилися, і найчастіше не можете пояснити чому, бо це відбувається швидше за будь-яку свідому думку.\n\nЦе не про конкретного чоловіка і не про те що ви «занадто залежна», це про те що ваша психіка засвоїла дуже рано: близькі зникають. Мама ставала іншою без попередження, або фізично зникала надовго через розлучення, хворобу, роботу, або народження молодшого, і маленька дитина, яка не може пояснити що відбувається, робить єдине що може: починає робити все щоб утримати близьку людину поруч, будь-якою ціною, навіть ціною себе.\n\nУ дорослому житті цей механізм нікуди не зникає, він просто переноситься на партнера, і тому ви несвідомо обираєте саме тих чоловіків, які активують цю тривогу: емоційно закритих, непередбачуваних, тих що тримають дистанцію або взагалі недоступних. Бо знайоме відчувається як безпечне, навіть коли боляче, і навіть коли ви прекрасно розумієте що це не норма.',
+   need:'Хороша новина в тому, що це не ваш характер і не ваша доля, це засвоєна стратегія виживання, яка колись мала сенс, а зараз просто заважає жити так як ви хочете.'},
+  {name:'«Чому він не бачить що мені потрібно»',color:'#085041',light:'#E1F5EE',
+   desc:'Ви ображаєтесь коли він не здогадується сам, чекаєте що він побачить, і коли не бачить, замовкаєте або відходите, бо пояснювати це здається приниженням. Скільки б уваги він не давав, десь всередині завжди є відчуття що трохи не вистачає, що не зовсім те, що могло б бути більше, і це відчуття не зникає навіть коли все ніби добре.\n\nЦе наслідок дуже раннього досвіду, коли мама була поряд але десь у своєму, більше зацікавлена в собі, у своїх справах, у своєму настрої, і дитина дуже рано навчилась що чекати на те щоб тебе побачили марно, що треба справлятись самій і не турбувати. Парадокс в тому, що ви можете бути абсолютно впевнені що у вас чудова мама і теплі стосунки з нею, ви досі радитесь з нею про покупки, вона ваша «подружка», і при цьому носити всередині цю порожнечу, не розуміючи звідки вона.\n\nУ стосунках ви несвідомо шукаєте того хто нарешті заповнить цей дефіцит і побачить вас без того щоб просити, і спочатку такий чоловік з\'являється, дає багато уваги і захоплення, і ви нарешті відчуваєте що вас бачать. А потім він неминуче охоловає, бо жоден живий чоловік не може постійно давати те що не відбулось в дитинстві, і починається знайомий цикл: ви намагаєтесь повернути той початковий стан, він не розуміє чого ви хочете, і обоє втомлюються.',
+   need:'Те чого ви насправді потребуєте, це відчути зсередини «я хороша яка є», і це те що можна знайти, але не від партнера, а в роботі з собою.'},
+  {name:'«Я даю, але не отримую»',color:'#712B13',light:'#FAECE7',
+   desc:'Ви робите для нього все, організовуєте, передбачаєте, підтримуєте, турбуєтесь, і десь глибоко чекаєте що він оцінить і дасть у відповідь хоч щось схоже, але або він приймає це як належне, або ви взагалі обираєте того для кого ніколи не зможете зробити достатньо, і продовжуєте давати більше, бо зупинитись означає визнати що обмін нерівний, а це занадто боляче.\n\nСправа не в тому що вам попадаються невдячні чоловіки, а в тому що турбота і жертва це єдина мова любові яку ви знаєте зсередини, бо в родині вас приймали і цінували рівно настільки наскільки ви були зручною, корисною і слухняною: поки виконували функцію, були «в фаворі», а коли хотіли чогось свого, ставали проблемою. Про почуття в родині не говорили, злість виражалась вибухами або ховалась за «все нормально», і ви засвоїли що безпечніше бути зручною, ніж чесною.\n\nЗараз ви продовжуєте цю логіку в стосунках, несвідомо обираєте того кому можна показати яка ви незамінна, і сподіваєтесь що він нарешті дасть те що не дали в дитинстві, але цей обмін не спрацьовує, бо він побудований на хибній ідеї що любов треба заслуговувати через те що ти робиш, хоча насправді ви вже давно гідні її просто тому що ви є.',
+   need:'Ви вже гідні любові, не за те що робите, а за те яка ви є. Просто цього ніхто не показав досить рано, і це те що можна змінити.'},
+  {name:'«Я стаю такою, якою він хоче мене бачити»',color:'#633806',light:'#FAEEDA',
+   desc:'Ви підлаштовуєтесь, змінюєте колір волосся, перестаєте матюкатись, відмовляєтесь від подруг, підбираєте слова, і в якийсь момент ловите себе на тому що не можете відповісти на просте питання «а ти чого хочеш», бо ви настільки давно орієнтуєтесь на нього що власне «хочу» десь загубилось, і ви самі не помітили як це сталось.\n\nЦе наслідок того що від батька так і не прозвучало те що кожна дівчинка має почути: «ти красива, ти найкраща, я тебе люблю просто так, я буду завжди тобою пишатись, ти хороша яка є без жодних умов». Або він був відсутнім і ви його ідеалізували здалеку, уявляючи яким би він міг бути, або давав тепло тільки коли ви відповідали його очікуванням, і ви засвоїли: щоб чоловік любив, треба стати такою яку він хоче бачити, треба відповідати, треба заслужити.\n\nУ дорослому житті ви обираєте впливових, авторитетних, тих що «знають як треба», і несвідомо відтворюєте ту саму динаміку, заробляєте його схвалення, боїтесь розчарувати, а він або зраджує і ви про це знаєте але залишаєтесь, або вже одружений і ви переконуєте себе що станете кращою за дружину, бо вся ця гонитва насправді не про нього, а про те щоб нарешті почути всередині «я достатня, я гідна найкращого», і це те що ніякий зовнішній чоловік дати не може, бо воно знаходиться в зовсім іншому місці.',
+   need:'Те чого ви насправді шукаєте, це власне відчуття «я достатня, я гідна найкращого» яке не залежить від того що він про вас думає. І це те що можна знайти, але всередині, а не зовні.'},
+  {name:'«Хочу близькості але боюсь її»',color:'#0C447C',light:'#E6F1FB',
+   desc:'Ви хочете щоб він був поруч, і коли він поруч, вам потрібно більше простору, хочете близькості, і коли вона є, стає некомфортно і з\'являється бажання відійти, накопичуєте образи мовчки а потім вибухаєте через дрібницю і самі дивуєтесь звідки така реакція на таку дрібницю, і це коло повторюється з різними людьми, бо справа не в них.\n\nЦе відбувається тому що ваша психіка так і не отримала достатньо досвіду безпечної близькості в дитинстві, і виділити одну головну причину тут складно, бо такий результат дають декілька тривалих і регулярно повторюваних досвідів разом, де той хто мав давати безпеку сам був непередбачуваним, або болючим, або джерелом страху, і психіка зробила єдиний логічний висновок який могла: близькість і біль це одне і те саме, тому краще не підпускати.\n\nТепер ця логіка працює автоматично, ви обираєте або дуже пристрасних від яких тікаєте, або дистантних з якими безпечно але порожньо, бо посередині, де справжня близькість, занадто лячно і незнайомо, навіть якщо людина поруч абсолютно безпечна і добра.',
+   need:'Це найважча з усіх п\'яти динамік, і водночас та яка змінюється в терапії найбільш відчутно, бо психіка вчиться на новому досвіді безпеки, поступово і з відкатами, але вчиться.'}
+];
+
+function clickOpt(btn) {
+  var q = btn.getAttribute('data-q');
+  var s = parseInt(btn.getAttribute('data-s'));
+  if (!sel[q]) sel[q] = [];
+  var idx = sel[q].indexOf(s);
+  if (idx > -1) {
+    btn.classList.remove('sel');
+    sel[q].splice(idx, 1);
+  } else {
+    if (sel[q].length >= 2) {
+      var first = sel[q][0];
+      var firstBtn = document.querySelector('.opt[data-q="'+q+'"][data-s="'+first+'"]');
+      if (firstBtn) firstBtn.classList.remove('sel');
+      sel[q].shift();
+    }
+    btn.classList.add('sel');
+    sel[q].push(s);
+  }
+  var totals = [0,0,0,0,0];
+  sel[q].forEach(function(si) {
+    var b = document.querySelector('.opt[data-q="'+q+'"][data-s="'+si+'"]');
+    if (b) {
+      var v = b.getAttribute('data-v').split(',').map(Number);
+      v.forEach(function(n,i){ totals[i]+=n; });
+    }
+  });
+  answers[q] = totals;
+  var nb = document.getElementById('nb'+q);
+  if (nb) nb.disabled = sel[q].length === 0;
+}
+
+var btns = document.querySelectorAll('.opt');
+for (var i=0; i<btns.length; i++) {
+  (function(b){ b.onclick = function(){ clickOpt(b); }; })(btns[i]);
+}
+
+function goNext(q) {
+  if (!answers[q]) return;
+  document.getElementById('q'+q).classList.remove('active');
+  document.getElementById('q'+(q+1)).classList.add('active');
+  updateProg(q+1);
+}
+function goBack(q) {
+  document.getElementById('q'+q).classList.remove('active');
+  document.getElementById('q'+(q-1)).classList.add('active');
+  updateProg(q-1);
+}
+function updateProg(q) {
+  var pct = Math.round((q/5)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progLbl').textContent = 'Питання '+q+' з 5';
+  document.getElementById('progPct').textContent = pct+'%';
+}
+
+function showResults() {
+  if (!answers[5] || !answers[5].length) return;
+  var totals = [0,0,0,0,0];
+  for (var q=1; q<=5; q++) {
+    if (answers[q]) answers[q].forEach(function(v,i){ totals[i]+=v; });
+  }
+  var maxT = totals.reduce(function(a,b){return a+b;},0)||1;
+  var pcts = totals.map(function(t){return Math.round((t/maxT)*100);});
+  var maxP = Math.max.apply(null,pcts);
+
+  var sorted = SCS.map(function(s,i){return {s:s,pct:pcts[i]};}).sort(function(a,b){return b.pct-a.pct;});
+
+  var rb = document.getElementById('rb');
+  rb.innerHTML = '';
+  sorted.forEach(function(item){
+    var s=item.s, pct=item.pct;
+    var dom = pct===maxP && pct>0;
+    var div = document.createElement('div');
+    div.className = 'sc'+(dom?' dom':'');
+    if(dom) div.style.borderColor = s.color;
+
+    var descHtml = '';
+    if(pct>0){
+      s.desc.split('\\n\\n').forEach(function(p){ descHtml+='<p>'+p+'</p>'; });
+    }
+
+    div.innerHTML =
+      '<div class="sc-top">'+
+        '<div class="sc-name" style="color:'+(pct>0?s.color:'var(--muted)')+'">'+s.name+'</div>'+
+        '<div class="sc-right">'+
+          (dom?'<span class="sc-badge" style="background:'+s.light+';color:'+s.color+'">Основний</span>':'')+
+          '<div class="sc-pct" style="color:'+(pct>0?s.color:'var(--muted)')+'">'+pct+'%</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="sc-bar-wrap"><div class="sc-bar" style="background:'+s.light+';width:0%" data-t="'+pct+'"></div></div>'+
+      (pct>0?'<div class="sc-desc">'+descHtml+'</div><div class="sc-need" style="color:'+s.color+'">'+s.need+'</div>':
+             '<div class="sc-empty">Цей сценарій не є домінуючим у вашій картині.</div>');
+    rb.appendChild(div);
+  });
+
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('results').classList.add('active');
+
+  setTimeout(function(){
+    var bars = document.querySelectorAll('.sc-bar');
+    for(var i=0;i<bars.length;i++){
+      bars[i].style.width = bars[i].getAttribute('data-t')+'%';
+    }
+  },100);
+  window.scrollTo(0,0);
+}
+
+function restart() {
+  answers = {}; sel = {};
+  var opts = document.querySelectorAll('.opt');
+  for(var i=0;i<opts.length;i++) opts[i].classList.remove('sel');
+  var nbs = document.querySelectorAll('[id^="nb"]');
+  for(var i=0;i<nbs.length;i++) nbs[i].disabled=true;
+  var qbs = document.querySelectorAll('.qblock');
+  for(var i=0;i<qbs.length;i++) qbs[i].classList.remove('active');
+  document.getElementById('q1').classList.add('active');
+  document.getElementById('quiz').style.display='block';
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('results').classList.remove('active');
+  updateProg(1);
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
